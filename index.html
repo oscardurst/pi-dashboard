@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f9;
+    padding: 30px;
+}
+
+.card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 10px;
+    width: 250px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+
+.value {
+    font-size: 48px;
+    color: #1565C0;
+    font-weight: bold;
+}
+
+.container {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+</style>
+    <meta charset="UTF-8">
+    <title>DHT11 Test Dashboard</title>
+
+    <script src="https://cdn.pubnub.com/sdk/javascript/pubnub.7.4.2.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<h1>DHT11 Live Data</h1>
+
+<p>
+ Temperature:
+ <span id="temp">--</span> °C
+</p>
+
+<p>
+ Humidity:
+ <span id="hum">--</span> %
+</p>
+
+<p>
+ Last Update:
+ <span id="lastUpdate">Waiting...</span>
+</p>
+
+<p>
+ Status:
+ <span id="status">Connecting...</span>
+</p>
+
+<hr>
+
+<h2>Temperature Trend</h2>
+
+<canvas id="tempChart"
+        width="800"
+        height="300">
+</canvas>
+
+<h2>Humidity Trend</h2>
+
+<canvas id="humChart"
+        width="800"
+        height="300">
+</canvas>
+
+<script>
+
+const pubnub = new PubNub({
+    subscribeKey: 'sub-c-b9a30937-6559-42d1-87ab-1b5c3bc826b2',
+    <!--uuid: 'raspberry-pi-01'-->
+	uuid: PubNub.generateUUID()
+});
+
+const labels = [];
+const temperatures = [];
+const humidities = [];
+
+const tempChart = new Chart(
+ document.getElementById('tempChart'),
+ {
+   type: 'line',
+   data: {
+     labels: labels,
+     datasets: [{
+       label: 'Temperature (°C)',
+       data: temperatures,
+       borderColor: 'red',
+       borderWidth: 2,
+       tension: 0.3
+     }]
+   }
+ });
+ 
+ const humChart = new Chart(
+ document.getElementById('humChart'),
+ {
+   type: 'line',
+   data: {
+     labels: labels,
+     datasets: [{
+       label: 'Humidity (%)',
+       data: humidities,
+       borderColor: 'blue',
+       borderWidth: 2,
+       tension: 0.3
+     }]
+   }
+ });
+
+pubnub.addListener({
+
+    status: function(statusEvent) {
+
+        console.log("STATUS:", statusEvent);
+
+        if (statusEvent.category === "PNConnectedCategory") {
+
+            document.getElementById("status").innerHTML =
+                "Connected";
+        }
+    },
+
+    message: function(event) {
+
+        console.log("MESSAGE RECEIVED");
+        console.log(event.message);
+		document.getElementById("lastUpdate").innerHTML =
+ new Date().toLocaleTimeString();
+
+        if (event.message.temperature !== undefined) {
+
+            document.getElementById("temp").innerHTML =
+                event.message.temperature;
+        }
+		
+		const now =
+ new Date().toLocaleTimeString();
+
+if (
+ event.message.temperature !== undefined &&
+ event.message.humidity !== undefined
+) {
+
+ const now = new Date().toLocaleTimeString();
+
+ labels.push(now);
+
+ temperatures.push(event.message.temperature);
+
+ humidities.push(event.message.humidity);
+
+ if(labels.length > 30){
+
+     labels.shift();
+     temperatures.shift();
+     humidities.shift();
+ }
+
+ tempChart.update();
+ humChart.update();
+}
+
+
+        if (event.message.humidity !== undefined) {
+
+            document.getElementById("hum").innerHTML =
+                event.message.humidity;
+        }
+    }
+});
+
+pubnub.subscribe({
+    channels: ['temperature_humidity']
+});
+
+</script>
+
+</body>
+
+</html>
