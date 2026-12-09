@@ -158,7 +158,10 @@ if (
 
  const now = new Date().toLocaleTimeString();
 
- labels.push(now);
+ //labels.push(now);
+ labels.push(
+    timestamp.toLocaleString()
+);
 
  temperatures.push(event.message.temperature);
 
