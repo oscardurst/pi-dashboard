@@ -196,22 +196,27 @@ pubnub.fetchMessages(
     const messages =
         response.channels['temperature_humidity'];
 
-    messages.forEach((msg) => {
+messages.forEach((msg) => {
 
-        const data = msg.message;
+    const data = msg.message;
 
-        if (
-            data.temperature !== undefined &&
-            data.humidity !== undefined
-        ) {
+    if (
+        data.temperature !== undefined &&
+        data.humidity !== undefined
+    ) {
 
-            labels.push('');
+        const timestamp = new Date(
+            Number(msg.timetoken) / 10000
+        );
 
-            temperatures.push(data.temperature);
+        labels.push(
+            timestamp.toLocaleTimeString()
+        );
 
-            humidities.push(data.humidity);
-        }
-    });
+        temperatures.push(data.temperature);
+        humidities.push(data.humidity);
+    }
+});
 
     tempChart.update();
     humChart.update();
