@@ -82,7 +82,7 @@ body {
 
 const pubnub = new PubNub({
     subscribeKey: 'sub-c-f250d420-0bd2-4c78-b378-aa817979da7a',
-    <!--uuid: 'raspberry-pi-01'-->
+    //uuid: 'raspberry-pi-01'
 	uuid: PubNub.generateUUID()
 });
 
@@ -156,7 +156,7 @@ if (
  event.message.humidity !== undefined
 ) {
 
- const now = new Date().toLocaleTimeString();
+ const now = new Date().toLocaleString();
 
  //labels.push(now);
  labels.push(
@@ -213,7 +213,7 @@ messages.forEach((msg) => {
         );
 
         labels.push(
-            timestamp.toLocaleTimeString()
+            timestamp.toLocaleString()
         );
 
         temperatures.push(data.temperature);
