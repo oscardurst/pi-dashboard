@@ -164,7 +164,7 @@ if (
 
  humidities.push(event.message.humidity);
 
- if(labels.length > 30){
+ if(labels.length > 100){
 
      labels.shift();
      temperatures.shift();
@@ -184,8 +184,56 @@ if (
     }
 });
 
-pubnub.subscribe({
-    channels: ['temperature_humidity']
+// Load history first
+
+pubnub.fetchMessages(
+{
+    channels: ['temperature_humidity'],
+    count: 100
+})
+.then((response) => {
+
+    const messages =
+        response.channels['temperature_humidity'];
+
+    messages.forEach((msg) => {
+
+        const data = msg.message;
+
+        if (
+            data.temperature !== undefined &&
+            data.humidity !== undefined
+        ) {
+
+            labels.push('');
+
+            temperatures.push(data.temperature);
+
+            humidities.push(data.humidity);
+        }
+    });
+
+    tempChart.update();
+    humChart.update();
+
+    console.log("History loaded");
+
+    // Start receiving live updates
+
+    pubnub.subscribe({
+        channels: ['temperature_humidity']
+    });
+})
+.catch((error) => {
+
+    console.error(error);
+
+    // Even if history fails,
+    // continue with live updates
+
+    pubnub.subscribe({
+        channels: ['temperature_humidity']
+    });
 });
 
 </script>
